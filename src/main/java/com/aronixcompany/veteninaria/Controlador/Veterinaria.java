@@ -1,17 +1,3 @@
-/*
- *  __      __  _______ 
- *  \ \    / / |  ___  |
- *   \ \  / /  | |___| |
- *    \ \/ /   |  ___  |   VORTEX
- *     \__/    |_|   |_|   ARONIX
- * ----------------------------------------------------------------------------
- *  @Copyright: (c) 2026 Vortex Aronix.
- *  @License  : Privativa - Todos los derechos reservados.
- *  @Terms    : La copia, distribución o ingeniería inversa de este código 
- *              fuente está estrictamente prohibida bajo los términos de VA.
- *              Para mas informacion en https://vortexaronix.com/FAQs/App/Escritorio/Modificaciones.
- * ----------------------------------------------------------------------------
- */
 package com.aronixcompany.veteninaria.Controlador;
 
 import com.aronixcompany.veteninaria.Excepciones.MascotaDuplicadaException;
@@ -24,37 +10,20 @@ import com.aronixcompany.veteninaria.Modelo.Perro;
 import com.aronixcompany.veteninaria.Modelo.Propietario;
 import com.aronixcompany.veteninaria.Modelo.Tratamiento;
 import com.aronixcompany.veteninaria.Modelo.Veterinario;
-import java.io.BufferedReader;
 import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * ----------------------------------------------------------------------------
- * [ DESCRIPCIÓN TÉCNICA ]
- * ----------------------------------------------------------------------------
- * Descripción : Clase base para guardar los datos de la veterinaria
- * Módulos : Ninguno
- * Dependencias: Util, IO, Modelo, Excepciones
- *
- * @author solda (VA Developer)
- * @version 1.0
- * @since 9 jul 2026
- * ----------------------------------------------------------------------------
+ * Clase que funciona como la cabeza principal en gestionar, cargar, mover los datos
  */
 public class Veterinaria {
-    
-    /**
-     * Constructor de la clase inicio
-     * No tiene ningun uso
-     */
-    public Veterinaria(){}
 
     private final List<Propietario> listaPropietarios = new ArrayList<>();
     private final List<Mascota> listaMascotas = new ArrayList<>();
@@ -65,12 +34,12 @@ public class Veterinaria {
      * Metodo para agregar nuevos propietarios
      * @param p recibe el propietario para guardar
      * @throws IllegalArgumentException Lanza excepcion si el propietario ya
-     * existe con el mismo numero
+     * existe con el mismo número
      */
     public void agregarPropietario(Propietario p) throws IllegalArgumentException {
-        validarCamposObligatorios(p.getNombre(), p.getTelefono(), p.getDireccion(), p.getCorreoElectronico());
+        validarCamposObligatorios(p.nombre(), p.telefono(), p.direccion(), p.correoElectronico());
         for (var prop : listaPropietarios) {
-            if (prop.getTelefono().equals(p.getTelefono())) {
+            if (prop.telefono().equals(p.telefono())) {
                 throw new IllegalArgumentException("Error: Ya existe un propietario con el mismo número telefónico.");
             }
         }
@@ -98,7 +67,7 @@ public class Veterinaria {
 
         for (var masc : listaMascotas) {
             if (masc.getNombre().equalsIgnoreCase(m.getNombre())
-                    && masc.getPropietario().getTelefono().equals(m.getPropietario().getTelefono())) {
+                    && masc.getPropietario().telefono().equals(m.getPropietario().telefono())) {
                 throw new MascotaDuplicadaException("Esta mascota ya se encuentra registrada para este propietario.");
             }
         }
@@ -111,60 +80,37 @@ public class Veterinaria {
      * @throws IllegalArgumentException Arroja error si no se cumple los datos requeridos
      */
     public void agregarVeterinario(Veterinario v) throws IllegalArgumentException {
-        validarCamposObligatorios(v.getNombre(), v.getEspecialidad(), v.getCedulaProfesional());
+        validarCamposObligatorios(v.nombre(), v.especialidad(), v.cedulaProfesional());
         listaVeterinarios.add(v);
     }
 
     /**
-     * Metod para registrar una consulta
+     * Metodo para registrar una consulta
      * @param c recibe la consulta para registrar
-     * @throws IllegalArgumentException Arroja error si el nombre, vetenirario
+     * @throws IllegalArgumentException Arroja error si el nombre, veterinarian
      * cumple sus campos
-     * @throws NullPointerException Arroja error si una no se agrego la mascota o
-     * propietario
      */
-    public void registrarConsulta(Consulta c) throws IllegalArgumentException, NullPointerException {
-        if (c.getMascota() == null) {
+    public void registrarConsulta(Consulta c) throws IllegalArgumentException {
+        if (c.mascota() == null) {
             throw new NullPointerException("No se puede registrar una consulta sin seleccionar una mascota.");
         }
         if (c.getVeterinario() == null) {
             throw new NullPointerException("Se requiere asociar un veterinario a la consulta.");
         }
-        if (c.getCosto() <= 0) {
+        if (c.costo() <= 0) {
             throw new IllegalArgumentException("El costo de la consulta debe ser estrictamente mayor a cero.");
         }
-        validarCamposObligatorios(c.getFecha(), c.getDiagnostico());
+        validarCamposObligatorios(c.fecha(), c.diagnostico());
 
         listaConsultas.add(c);
     }
 
-    //Metodo para validar los caampos
     private void validarCamposObligatorios(String... campos) {
         for (String campo : campos) {
-            if (campo == null || campo.strip().isEmpty()) {
+            if (campo == null || campo.isBlank()) {
                 throw new IllegalArgumentException("Todos los campos obligatorios deben ser llenados.");
             }
         }
-    }
-
-    /**
-     * Metodo para obtener el hisorial de la consulta
-     * @param nombreMascota recibe el nombre de la mascota para buscar
-     * @return devuelve el objeto encontrado
-     */
-    public List<Consulta> mostrarHistorial(String nombreMascota) {
-        return listaConsultas.stream()
-                .filter(c -> c.getMascota().getNombre().equalsIgnoreCase(nombreMascota))
-                .collect(Collectors.toList());
-    }
-
-    /**
-     * Metodo privado para buscar la mascota por su nombre
-     * @param nombre recibe el nombre de la mascota a buscar
-     * @return devuelve la mascota encontrada
-    */
-    public List<Mascota> buscarMascotaPorNombre(String nombre) {
-        return listaMascotas.stream().filter(m -> m.getNombre().equalsIgnoreCase(nombre)).toList();
     }
 
     /**
@@ -176,37 +122,19 @@ public class Veterinaria {
      */
     public Propietario buscarPropietarioPorTelefono(String telefono) throws PropietarioNoEncontradoException {
         return listaPropietarios.stream()
-                .filter(p -> p.getTelefono().equals(telefono))
+                .filter(p -> p.telefono().equals(telefono))
                 .findFirst()
                 .orElseThrow(() -> new PropietarioNoEncontradoException("No existe un propietario asociado al teléfono: " + telefono));
     }
 
     /**
-     * Funcion para buscar el vetenirario por especialidad
-     * @param esp recibe la especialidad a buscar
-     * @return Devuelve el vetenirario encontrado
-     */
-    public List<Veterinario> buscarVeterinarioPorEspecialidad(String esp) {
-        return listaVeterinarios.stream().filter(v -> v.getEspecialidad().equalsIgnoreCase(esp)).toList();
-    }
-
-    /**
-     * Funcion para buscar consulta por fecha
-     * @param fecha recibe como parametro la fecha
-     * @return devuelve la consulta
-     */
-    public List<Consulta> buscarConsultasPorFecha(String fecha) {
-        return listaConsultas.stream().filter(c -> c.getFecha().equals(fecha)).toList();
-    }
-
-    /**
-     * Funcion para obtener el vetenirario
-     * @param nombreVet obtiene el vetenirario
+     * Funcion para obtener el veterinario
+     * @param nombreVet obtiene el veterinario
      * @return devuelve la agenda
      */
     public List<Consulta> obtenerAgendaVeterinario(String nombreVet) {
         return listaConsultas.stream()
-                .filter(c -> c.getVeterinario().getNombre().equalsIgnoreCase(nombreVet))
+                .filter(c -> c.getVeterinario().nombre().equalsIgnoreCase(nombreVet))
                 .toList();
     }
 
@@ -222,16 +150,16 @@ public class Veterinaria {
         long totalMascotas = listaMascotas.size();
         long totalConsultas = listaConsultas.size();
 
-        double costoPromedio = listaConsultas.stream().mapToDouble(Consulta::getCosto).average().orElse(0.0);
-        double totalIngresos = listaConsultas.stream().mapToDouble(Consulta::getCosto).sum();
+        double costoPromedio = listaConsultas.stream().mapToDouble(Consulta::costo).average().orElse(0.0);
+        double totalIngresos = listaConsultas.stream().mapToDouble(Consulta::costo).sum();
         double promedioEdad = listaMascotas.stream().mapToInt(Mascota::getEdad).average().orElse(0.0);
 
-        long perros = listaMascotas.stream().filter(m -> m instanceof Perro).count();
-        long gatos = listaMascotas.stream().filter(m -> m instanceof Gato).count();
-        long aves = listaMascotas.stream().filter(m -> m instanceof Ave).count();
+        long perros = listaMascotas.stream().filter(Perro.class::isInstance).count();
+        long gatos = listaMascotas.stream().filter(Gato.class::isInstance).count();
+        long aves = listaMascotas.stream().filter(Ave.class::isInstance).count();
 
         String topVeterinario = listaConsultas.stream()
-                .collect(Collectors.groupingBy(c -> c.getVeterinario().getNombre(), Collectors.counting()))
+                .collect(Collectors.groupingBy(c -> c.getVeterinario().nombre(), Collectors.counting()))
                 .entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse("N/A");
 
         String topEspecie = listaMascotas.stream()
@@ -239,12 +167,12 @@ public class Veterinaria {
                 .entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse("N/A");
 
         String topPropietario = listaMascotas.stream()
-                .collect(Collectors.groupingBy(m -> m.getPropietario().getNombre(), Collectors.counting()))
+                .collect(Collectors.groupingBy(m -> m.getPropietario().nombre(), Collectors.counting()))
                 .entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse("N/A");
 
         return """
         ==================================================
-                  REPORTES Y ESTADÍSTICAS GENERALES       
+                  REPORTES Y ESTADÍSTICAS GENERALES      \s
         ==================================================
         * Cantidad Total de Mascotas: %d
         * Número de Consultas Realizadas: %d
@@ -258,7 +186,7 @@ public class Veterinaria {
         --------------------------------------------------
         * Desglose - Perros: %d | Gatos: %d | Aves: %d
         ==================================================
-        """.formatted(totalMascotas, totalConsultas, topVeterinario, topEspecie, topPropietario,
+       \s""".formatted(totalMascotas, totalConsultas, topVeterinario, topEspecie, topPropietario,
                 costoPromedio, totalIngresos, promedioEdad, perros, gatos, aves);
     }
 
@@ -271,27 +199,27 @@ public class Veterinaria {
             
             writer.write("[PROPIETARIOS]\n");
             for (var p : listaPropietarios) {
-                writer.write(p.getNombre() + "," + p.getTelefono() + "," + p.getDireccion() + "," + p.getCorreoElectronico() + "\n");
+                writer.write(p.nombre() + "," + p.telefono() + "," + p.direccion() + "," + p.correoElectronico() + "\n");
             }
             
             writer.write("[MASCOTAS]\n");
             for (var m : listaMascotas) {
-                writer.write(m.getNombre() + "," + m.getEdad() + "," + m.getPeso() + "," + m.getEspecie() + "," + m.getRaza() + "," + m.getPropietario().getTelefono() + "\n");
+                writer.write(m.getNombre() + "," + m.getEdad() + "," + m.getPeso() + "," + m.getEspecie() + "," + m.getRaza() + "," + m.getPropietario().telefono() + "\n");
             }
             
             writer.write("[VETERINARIOS]\n");
             for (var v : listaVeterinarios) {
-                writer.write(v.getNombre() + "," + v.getEspecialidad() + "," + v.getCedulaProfesional() + "," + v.getTelefono() + "\n");
+                writer.write(v.nombre() + "," + v.especialidad() + "," + v.cedulaProfesional() + "," + v.telefono() + "\n");
             }
             
             writer.write("[CONSULTAS]\n");
             for (var c : listaConsultas) {
-                var t = c.getTratamiento();
+                var t = c.tratamiento();
                 
-                writer.write(c.getMascota().getNombre() + "," + c.getMascota().getPropietario().getTelefono() + "," +
-                             c.getVeterinario().getNombre() + "," + c.getFecha() + "," + c.getDiagnostico() + "," +
-                             t.getMedicamento() + ";" + t.getDosis() + ";" + t.getDuracion() + ";" + t.getObservaciones() + "," +
-                             c.getCosto() + "\n");
+                writer.write(c.mascota().getNombre() + "," + c.mascota().getPropietario().telefono() + "," +
+                             c.getVeterinario().nombre() + "," + c.fecha() + "," + c.diagnostico() + "," +
+                             t.medicamento() + ";" + t.dosis() + ";" + t.duracion() + ";" + t.observaciones() + "," +
+                             c.costo() + "\n");
             }
         }
     }
@@ -299,105 +227,94 @@ public class Veterinaria {
     /**
      * Metodo para cargar los datos
      * @throws IOException Arroja error si no cargo los datoss
-     * @throws PropietarioNoEncontradoException Arroja error si el propietario no esta
-     * @throws MascotaDuplicadaException Arroja error si la mascota esta duplicada
+     * @throws PropietarioNoEncontradoException Arroja error si el propietario no está
+     * @throws MascotaDuplicadaException Arroja error si la mascota está duplicada
      */
-    public void cargarDatosDesdeArchivo() throws IOException, PropietarioNoEncontradoException, MascotaDuplicadaException {
-        var file = new File("datos_veterinaria.txt");
-        if (!file.exists()) return;
+    public void cargarLeerDatos() throws IOException, PropietarioNoEncontradoException, MascotaDuplicadaException {
+        var path = Path.of("datos_veterinaria.txt");
+        if (!Files.exists(path)) return;
 
-        try (var reader = new BufferedReader(new FileReader(file))) {
+        try (var reader = Files.newBufferedReader(path)) {
             String linea;
             String seccionActual = "";
-            
+
             while ((linea = reader.readLine()) != null) {
+                if (linea.isBlank()) continue;
                 if (linea.startsWith("[")) {
-                    seccionActual = linea;
+                    seccionActual = linea.trim();
                     continue;
                 }
-                if (linea.strip().isEmpty()) continue;
 
                 var tokens = linea.split(",");
                 switch (seccionActual) {
-                    
-                    case "[PROPIETARIOS]" -> {
-                        if (tokens.length >= 4) {
-                            
-                            if (listaPropietarios.stream().noneMatch(p -> p.getTelefono().equals(tokens[1]))) {
-                                agregarPropietario(new Propietario(tokens[0], tokens[1], tokens[2], tokens[3]));
-                            }
-                        }
-                    }
-                    
-                    case "[MASCOTAS]" -> {
-                        if (tokens.length >= 6) {
-                            var prop = buscarPropietarioPorTelefono(tokens[5]);
-                            
-                            boolean existe = listaMascotas.stream().anyMatch(m -> 
-                                m.getNombre().equalsIgnoreCase(tokens[0]) && 
-                                m.getPropietario().getTelefono().equals(tokens[5])
-                            );
-                            
-                            if (!existe) {
-                                int edad = Integer.parseInt(tokens[1]);
-                                double peso = Double.parseDouble(tokens[2]);
-                                switch (tokens[3].toLowerCase()) {
-                                    case "perro" -> agregarMascota(new Perro(tokens[0], edad, peso, tokens[4], prop, "Moderado"));
-                                    case "gato" -> agregarMascota(new Gato(tokens[0], edad, peso, tokens[4], prop, true));
-                                    case "ave" -> agregarMascota(new Ave(tokens[0], edad, peso, tokens[4], prop, true));
-                                    default -> agregarMascota(new Mascota(tokens[0], edad, peso, tokens[3], tokens[4], prop));
-                                }
-                            }
-                        }
-                    }
-                    
-                    case "[VETERINARIOS]" -> {
-                        if (tokens.length >= 4) {
-                             
-                            boolean existe = listaVeterinarios.stream().anyMatch(v -> v.getNombre().equalsIgnoreCase(tokens[0]));
-                            if (!existe) {
-                                agregarVeterinario(new Veterinario(tokens[0], tokens[1], tokens[2], tokens[3]));
-                            }
-                        }
-                    }
-                    
-                    case "[CONSULTAS]" -> {
-                        if (tokens.length >= 7) {
-                            var tknMascota = tokens[0];
-                            var tknTel = tokens[1];
-                            var tknVet = tokens[2];
-                            
-                            
-                            var mascotaOpt = listaMascotas.stream()
-                                    .filter(m -> m.getNombre().equalsIgnoreCase(tknMascota) && m.getPropietario().getTelefono().equals(tknTel))
-                                    .findFirst();
-                            
-                            
-                            var vetOpt = listaVeterinarios.stream()
-                                    .filter(v -> v.getNombre().equalsIgnoreCase(tknVet))
-                                    .findFirst();
-                            
-                            
-                            var tTokens = tokens[5].split(";");
-                            var obs = (tTokens.length > 3) ? tTokens[3] : "";
-                            var tratamiento = new Tratamiento(tTokens[0], tTokens[1], tTokens[2], obs);
-                            
-                            if (mascotaOpt.isPresent() && vetOpt.isPresent()) {
-                                
-                                boolean existeConsulta = listaConsultas.stream().anyMatch(c -> 
-                                    c.getFecha().equals(tokens[3]) && 
-                                    c.getMascota().getNombre().equalsIgnoreCase(tknMascota) &&
-                                    c.getVeterinario().getNombre().equalsIgnoreCase(tknVet)
-                                );
-                                
-                                if(!existeConsulta) {
-                                    registrarConsulta(new Consulta(mascotaOpt.get(), vetOpt.get(), tokens[3], tokens[4], tratamiento, Double.parseDouble(tokens[6])));
-                                }
-                            }
-                        }
-                    }
+                    case "[PROPIETARIOS]" -> procesarPropietario(tokens);
+                    case "[MASCOTAS]" -> procesarMascota(tokens);
+                    case "[VETERINARIOS]" -> procesarVeterinario(tokens);
+                    case "[CONSULTAS]" -> procesarConsulta(tokens);
+                    default -> throw new IllegalStateException("Sección inesperada: " + seccionActual);
                 }
             }
+        }
+    }
+
+    private void procesarPropietario(String[] tokens) {
+        if (tokens.length < 4) return;
+        boolean existe = listaPropietarios.stream().anyMatch(p -> p.telefono().equals(tokens[1]));
+        if (!existe) {
+            agregarPropietario(new Propietario(tokens[0], tokens[1], tokens[2], tokens[3]));
+        }
+    }
+
+    private void procesarMascota(String[] tokens) throws PropietarioNoEncontradoException, MascotaDuplicadaException {
+        if (tokens.length < 6) return;
+        boolean existe = listaMascotas.stream().anyMatch(m ->
+                m.getNombre().equalsIgnoreCase(tokens[0]) && m.getPropietario().telefono().equals(tokens[5]));
+        if (existe) return;
+
+        var prop = buscarPropietarioPorTelefono(tokens[5]);
+        int edad = Integer.parseInt(tokens[1]);
+        double peso = Double.parseDouble(tokens[2]);
+
+        Mascota mascota = switch (tokens[3].toLowerCase()) {
+            case "perro" -> new Perro(tokens[0], edad, peso, tokens[4], prop, "Moderado");
+            case "gato" -> new Gato(tokens[0], edad, peso, tokens[4], prop, true);
+            case "ave" -> new Ave(tokens[0], edad, peso, tokens[4], prop, true);
+            default -> new Mascota(tokens[0], edad, peso, tokens[3], tokens[4], prop);
+        };
+        agregarMascota(mascota);
+    }
+
+    private void procesarVeterinario(String[] tokens) {
+        if (tokens.length < 4) return;
+        boolean existe = listaVeterinarios.stream().anyMatch(v -> v.nombre().equalsIgnoreCase(tokens[0]));
+        if (!existe) {
+            agregarVeterinario(new Veterinario(tokens[0], tokens[1], tokens[2], tokens[3]));
+        }
+    }
+
+    private void procesarConsulta(String[] tokens) {
+        if (tokens.length < 7) return;
+
+        var mascotaOpt = listaMascotas.stream()
+                .filter(m -> m.getNombre().equalsIgnoreCase(tokens[0]) && m.getPropietario().telefono().equals(tokens[1]))
+                .findFirst();
+
+        var vetOpt = listaVeterinarios.stream()
+                .filter(v -> v.nombre().equalsIgnoreCase(tokens[2]))
+                .findFirst();
+
+        if (mascotaOpt.isEmpty() || vetOpt.isEmpty()) return;
+
+        boolean existeConsulta = listaConsultas.stream().anyMatch(c ->
+                c.fecha().equals(tokens[3]) &&
+                        c.mascota().getNombre().equalsIgnoreCase(tokens[0]) &&
+                        c.getVeterinario().nombre().equalsIgnoreCase(tokens[2]));
+
+        if (!existeConsulta) {
+            var tTokens = tokens[5].split(";");
+            var obs = (tTokens.length > 3) ? tTokens[3] : "";
+            var tratamiento = new Tratamiento(tTokens[0], tTokens[1], tTokens[2], obs);
+            registrarConsulta(new Consulta(mascotaOpt.get(), vetOpt.get(), tokens[3], tokens[4], tratamiento, Double.parseDouble(tokens[6])));
         }
     }
 

@@ -1,13 +1,22 @@
 # Carpetas de compilación de Maven
 /target/
+*.class
+*.jar
+*.war
 
-# Archivos internos de NetBeans
+# Archivos internos de IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Archivos internos de NetBeans y VS Code
 /nbproject/private/
 /build/
 nbproject/
-
-# Archivos de configuración locales e IDEs comunes
-.idea/
 .vscode/
-*.class
-*.jar
+
+# Archivos del sistema operativo (Windows/Mac)
+Thumbs.db
+.DS_Store

@@ -1,39 +1,11 @@
-/*
- *  __      __  _______ 
- *  \ \    / / |  ___  |
- *   \ \  / /  | |___| |
- *    \ \/ /   |  ___  |   VORTEX
- *     \__/    |_|   |_|   ARONIX
- * ----------------------------------------------------------------------------
- *  @Copyright: (c) 2026 Vortex Aronix.
- *  @License  : Open Source (Licencia Permisiva / Código Abierto)
- *  @Terms    : Se permite el uso, modificación y distribución de este código.
- *              Debe incluirse este aviso de derechos de autor original y 
- *              acreditar a Vortex Aronix como desarrollador original.
- *              EL SOFTWARE SE PROPORCIONA "TAL CUAL", SIN GARANTÍAS DE NINGÚN 
- *              TIPO. La compañía no se hace responsable de daños, fallos o 
- *              reclamaciones derivadas de su uso.
- *              Para mas informacion en https://vortexaronix.com/FAQs/App/Escritorio/Modificaciones.
- * ----------------------------------------------------------------------------
- */
 package com.aronixcompany.veteninaria.Modelo;
 
 /**
- * ----------------------------------------------------------------------------
- * [ DESCRIPCIÓN TÉCNICA ]
- * ----------------------------------------------------------------------------
- * Descripción : Objeto para guardar en memoria los datos del perro
- * Módulos : Mascota
- * Dependencias: Ninguno
- *
- * @author Aaron Cisneros (VA Developer)
- * @version 1.0
- * @since 9 jul 2026
- * ----------------------------------------------------------------------------
+ * Clase que recibe y procesa la información de la mascota
  */
 public class Perro extends Mascota {
 
-    private final String nivelLadrito;
+    private final String nivelLadrido;
 
     /**
      * Constructor para crear el objeto perro
@@ -46,16 +18,16 @@ public class Perro extends Mascota {
      */
     public Perro(String nombre, int edad, double peso, String raza, Propietario propietario, String nivelLadrito) {
         super(nombre, edad, peso, "Perro", raza, propietario);
-        this.nivelLadrito = nivelLadrito;
+        this.nivelLadrido = nivelLadrito;
     }
 
     /**
-     * Funcion para mostrar la informacion del perro
-     * @return devuelvve los datos de su informacion
+     * Funcion para mostrar la información del perro
+     * @return devuelve los datos de su información formato [Intensidad Ladrido: nivel]
      */
     @Override
     public String mostrarInformacion() {
-        return super.mostrarInformacion() + " | Atributo Perro [Intensidad Ladrido: " + nivelLadrito + "]";
+        return super.mostrarInformacion() + " | Atributo Perro [Intensidad Ladrido: " + nivelLadrido + "]";
     }
 
 }

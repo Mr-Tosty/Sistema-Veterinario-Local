@@ -1,21 +1,3 @@
-/*
- *  __      __  _______ 
- *  \ \    / / |  ___  |
- *   \ \  / /  | |___| |
- *    \ \/ /   |  ___  |   VORTEX
- *     \__/    |_|   |_|   ARONIX
- * ----------------------------------------------------------------------------
- *  @Copyright: (c) 2026 Vortex Aronix.
- *  @License  : Open Source (Licencia Permisiva / Código Abierto)
- *  @Terms    : Se permite el uso, modificación y distribución de este código.
- *              Debe incluirse este aviso de derechos de autor original y 
- *              acreditar a Vortex Aronix como desarrollador original.
- *              EL SOFTWARE SE PROPORCIONA "TAL CUAL", SIN GARANTÍAS DE NINGÚN 
- *              TIPO. La compañía no se hace responsable de daños, fallos o 
- *              reclamaciones derivadas de su uso.
- *              Para mas informacion en https://vortexaronix.com/FAQs/App/Escritorio/Modificaciones.
- * ----------------------------------------------------------------------------
- */
 package com.aronixcompany.veteninaria.Vista;
 
 import com.aronixcompany.veteninaria.Controlador.Veterinaria;
@@ -36,48 +18,48 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.io.IOException;
-import javax.swing.BorderFactory;
-import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTabbedPane;
-import javax.swing.JTable;
-import javax.swing.JTextArea;
-import javax.swing.JTextField;
+import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
 /**
- * ----------------------------------------------------------------------------
- * [ DESCRIPCIÓN TÉCNICA ]
- * ----------------------------------------------------------------------------
- * Descripción : Clase principal que contiene toda la interfaz Módulos : JFrame
- * Dependencias: swing, awt, moledo, excepcio, controlador
- *
- * @author Aaron Cisneros (VA Developer)
- * @version 1.0
- * @since 9 jul 2026
- * ----------------------------------------------------------------------------
+ * Clase que hereda de JFrame encargado de gestionar la visualizacion de la ventana
  */
 public class VentanaPrincipal extends JFrame {
 
     private final Veterinaria negocio = new Veterinaria();
-    
+
+    private static final String nombre = "Nombre";
+
     private DefaultTableModel modeloPropietarios;
     private DefaultTableModel modeloMascotas;
     private DefaultTableModel modeloConsultas;
     private DefaultTableModel modeloVeterinarios;
     
-    private JTextField txtPropNombre, txtPropTel, txtPropDir, txtPropCorreo;
-    private JTextField txtMascNombre, txtMascEdad, txtMascPeso, txtMascRaza, txtMascPropTel;
+    private JTextField txtPropNombre;
+    private JTextField txtPropTel;
+    private JTextField txtPropDir;
+    private JTextField txtPropCorreo;
+    private JTextField txtMascNombre;
+    private JTextField txtMascEdad;
+    private JTextField txtMascPeso;
+    private JTextField txtMascRaza;
+    private JTextField txtMascPropTel;
     private JComboBox<String> cmbMascEspecie;
-    private JTextField txtVetNombre, txtVetEsp, txtVetCedula, txtVetTel;
-    private JTextField txtConsMascNombre, txtConsMascTel, txtConsVetNombre, txtConsFecha, txtConsCosto;
-    private JTextArea txtConsDiag, txtConsMed, txtConsDosis, txtConsDuracion, txtConsObs;
-    private JTextArea txtAreaReportes;
+    private JTextField txtVetNombre;
+    private JTextField txtVetEsp;
+    private JTextField txtVetCedula;
+    private JTextField txtVetTel;
+    private JTextField txtConsMascNombre;
+    private JTextField txtConsMascTel;
+    private JTextField txtConsVetNombre;
+    private JTextField txtConsFecha;
+    private JTextField txtConsCosto;
+    private JTextArea txtConsDialogo;
+    private JTextArea txtConsMed;
+    private JTextArea txtConsDosis;
+    private JTextArea txtConsDuracion;
+    private JTextArea txtConsObs;
+
 
     /**
      * Constructor para inciar la aplicacion
@@ -89,45 +71,41 @@ public class VentanaPrincipal extends JFrame {
         inicializarComponentes();
     }
 
-    /**
-     * Metodo para inicializar la base de datos local
-     */
     private void inicializarBaseDatos() {
         try {
-            negocio.cargarDatosDesdeArchivo();
-        } catch (Exception e) {
-            System.out.println("Aviso: No se pudieron cargar datos iniciales: " + e.getMessage());
+            negocio.cargarLeerDatos();
+        } catch (Exception _) {
+            //NOTE: No muestra ninguna falla
         }
     }
 
-    /**
-     * Metodo para configurar lla ventana principal
-     */
     private void configurarVentana() {
         setSize(950, 680);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
     }
 
-    /**
-     * Metodo para inicializar los componentes
-     */
     private void inicializarComponentes() {
-        var pestañas = new JTabbedPane();
+        var pestania = new JTabbedPane();
 
-        pestañas.addTab("Propietarios", crearPanelPropietarios());
-        pestañas.addTab("Mascotas", crearPanelMascotas());
-        pestañas.addTab("Veterinarios", crearPanelVeterinarios());
-        pestañas.addTab("Consultas Médicas", crearPanelConsultas());
-        pestañas.addTab("Reportes y Agenda", crearPanelReportes());
+        pestania.addTab("Propietarios", crearPanelPropietarios());
+        pestania.addTab("Mascotas", crearPanelMascotas());
+        pestania.addTab("Veterinarios", crearPanelVeterinarios());
+        pestania.addTab("Consultas Médicas", crearPanelConsultas());
+        pestania.addTab("Reportes y Agenda", crearPanelReportes());
 
-        add(pestañas, BorderLayout.CENTER);
+        add(pestania, BorderLayout.CENTER);
 
         // Barra Inferior de Estado / Persistencia rápida
+        var panelPersistencia = getJPanel();
+        add(panelPersistencia, BorderLayout.SOUTH);
+    }
+
+    private JPanel getJPanel() {
         var panelPersistencia = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         var btnGuardar = new JButton("Guardar Datos en Disco");
-        btnGuardar.addActionListener(e -> {
+        btnGuardar.addActionListener(_ -> {
             try {
                 negocio.guardarDatosEnArchivo();
                 JOptionPane.showMessageDialog(this, "Datos persistidos exitosamente en el archivo local.", "Guardado Correcto", JOptionPane.INFORMATION_MESSAGE);
@@ -136,14 +114,9 @@ public class VentanaPrincipal extends JFrame {
             }
         });
         panelPersistencia.add(btnGuardar);
-        add(panelPersistencia, BorderLayout.SOUTH);
+        return panelPersistencia;
     }
 
-    /**
-     * Funcio para crear los paneles de propietarios
-     *
-     * @return devuelve la UX de la tabla
-     */
     private JPanel crearPanelPropietarios() {
         var panel = new JPanel(new BorderLayout(10, 10));
         var panelForm = new JPanel(new GridLayout(5, 2, 5, 5));
@@ -163,10 +136,10 @@ public class VentanaPrincipal extends JFrame {
         panelForm.add(txtPropCorreo);
 
         var btnRegistrar = new JButton("Registrar Propietario");
-        btnRegistrar.addActionListener(e -> procesarRegistroPropietario());
+        btnRegistrar.addActionListener(_ -> procesarRegistroPropietario());
         panelForm.add(btnRegistrar);
 
-        modeloPropietarios = new DefaultTableModel(new String[]{"Nombre", "Teléfono", "Dirección", "Email"}, 0);
+        modeloPropietarios = new DefaultTableModel(new String[]{nombre, "Teléfono", "Dirección", "Email"}, 0);
         var tabla = new JTable(modeloPropietarios);
         actualizarTablaPropietarios();
 
@@ -175,11 +148,6 @@ public class VentanaPrincipal extends JFrame {
         return panel;
     }
 
-    /**
-     * Funcion para crear el panel de las mascotas
-     *
-     * @return devuelve la UX en tabla
-     */
     private JPanel crearPanelMascotas() {
         var panel = new JPanel(new BorderLayout(10, 10));
         var panelForm = new JPanel(new GridLayout(7, 2, 5, 5));
@@ -205,10 +173,10 @@ public class VentanaPrincipal extends JFrame {
         panelForm.add(txtMascPropTel);
 
         var btnRegistrar = new JButton("Registrar Mascota");
-        btnRegistrar.addActionListener(e -> procesarRegistroMascota());
+        btnRegistrar.addActionListener(_ -> procesarRegistroMascota());
         panelForm.add(btnRegistrar);
 
-        modeloMascotas = new DefaultTableModel(new String[]{"Nombre", "Especie", "Raza", "Edad", "Peso", "Propietario"}, 0);
+        modeloMascotas = new DefaultTableModel(new String[]{nombre, "Especie", "Raza", "Edad", "Peso", "Propietario"}, 0);
         var tabla = new JTable(modeloMascotas);
 
         panel.add(panelForm, BorderLayout.NORTH);
@@ -216,11 +184,6 @@ public class VentanaPrincipal extends JFrame {
         return panel;
     }
 
-    /**
-     * Funcion para crear el panel de control de veterinario
-     *
-     * @return debuelve la UX de la tabla de veterinario
-     */
     private JPanel crearPanelVeterinarios() {
         var panel = new JPanel(new BorderLayout(10, 10));
         var panelForm = new JPanel(new GridLayout(5, 2, 5, 5));
@@ -244,11 +207,11 @@ public class VentanaPrincipal extends JFrame {
         panelForm.add(txtVetTel);
 
         var btnRegistrar = new JButton("Registrar Veterinario");
-        btnRegistrar.addActionListener(e -> procesarRegistroVeterinario());
+        btnRegistrar.addActionListener(_ -> procesarRegistroVeterinario());
         panelForm.add(btnRegistrar);
         panelForm.add(new JLabel("")); // Espacio vacío para alinear el botón
 
-        modeloVeterinarios = new DefaultTableModel(new String[]{"Nombre", "Especialidad", "Cédula", "Teléfono"}, 0);
+        modeloVeterinarios = new DefaultTableModel(new String[]{nombre, "Especialidad", "Cédula", "Teléfono"}, 0);
         var tabla = new JTable(modeloVeterinarios);
         actualizarTablaVeterinarios(); // Llenamos la tabla con datos iniciales
 
@@ -257,11 +220,6 @@ public class VentanaPrincipal extends JFrame {
         return panel;
     }
 
-    /**
-     * Funcion para crear el panel de consultas
-     *
-     * @return devuelve la UX en tabla de consultas
-     */
     private JPanel crearPanelConsultas() {
         var panel = new JPanel(new BorderLayout(10, 10));
 
@@ -288,8 +246,8 @@ public class VentanaPrincipal extends JFrame {
         txtConsCosto = new JTextField();
         panelIzquierdo.add(txtConsCosto);
         panelIzquierdo.add(new JLabel(" Diagnóstico Clínico:"));
-        txtConsDiag = new JTextArea(2, 10);
-        panelIzquierdo.add(new JScrollPane(txtConsDiag));
+        txtConsDialogo = new JTextArea(2, 10);
+        panelIzquierdo.add(new JScrollPane(txtConsDialogo));
 
         // Columna Derecha: Datos del Tratamiento
         var panelDerecho = new JPanel(new GridLayout(6, 2, 5, 5));
@@ -312,7 +270,7 @@ public class VentanaPrincipal extends JFrame {
         var btnRegistrar = new JButton("Registrar Consulta");
         btnRegistrar.setBackground(new Color(46, 204, 113)); // Un color verde suave para destacar
         btnRegistrar.setForeground(Color.WHITE);
-        btnRegistrar.addActionListener(e -> procesarRegistroConsulta());
+        btnRegistrar.addActionListener(_ -> procesarRegistroConsulta());
         panelDerecho.add(btnRegistrar);
 
         // Agregamos ambas columnas al panel principal
@@ -328,12 +286,8 @@ public class VentanaPrincipal extends JFrame {
         return panel;
     }
 
-    /**
-     * Funcion para crear el reporte de las ganancias
-     *
-     * @return evuelve los datos en UX
-     */
     private JPanel crearPanelReportes() {
+        JTextArea txtAreaReportes;
         var panel = new JPanel(new BorderLayout(10, 10));
         panel.setBorder(BorderFactory.createTitledBorder("Inteligencia del Negocio y Agendas"));
 
@@ -342,17 +296,17 @@ public class VentanaPrincipal extends JFrame {
         txtAreaReportes.setEditable(false);
 
         var btnCalcular = new JButton("Ejecutar Auditoría e Informes Estadísticos");
-        btnCalcular.addActionListener(e -> txtAreaReportes.setText(negocio.generarReportesYEstadisticas()));
+        btnCalcular.addActionListener(_ -> txtAreaReportes.setText(negocio.generarReportesYEstadisticas()));
 
         var panelAgenda = new JPanel(new FlowLayout(FlowLayout.LEFT));
         var txtBuscarVet = new JTextField(15);
         var btnBuscarAgenda = new JButton("Ver Agenda del Médico");
 
-        btnBuscarAgenda.addActionListener(e -> {
+        btnBuscarAgenda.addActionListener(_ -> {
             var consults = negocio.obtenerAgendaVeterinario(txtBuscarVet.getText().strip());
             var sb = new StringBuilder("=== AGENDA PARA: " + txtBuscarVet.getText() + " ===\n");
             for (var c : consults) {
-                sb.append("[%s] Mascota: %s | Diagnóstico: %s\n".formatted(c.getFecha(), c.getMascota().getNombre(), c.getDiagnostico()));
+                sb.append("[%s] Mascota: %s | Diagnóstico: %s\n".formatted(c.fecha(), c.mascota().getNombre(), c.diagnostico()));
             }
             if (consults.isEmpty()) {
                 sb.append("No registra citas agendadas.\n");
@@ -373,9 +327,6 @@ public class VentanaPrincipal extends JFrame {
         return panel;
     }
 
-    /**
-     * Metodo para procesar el registro del propietario
-     */
     private void procesarRegistroPropietario() {
         try {
             var p = new Propietario(
@@ -393,9 +344,6 @@ public class VentanaPrincipal extends JFrame {
         }
     }
 
-    /**
-     * Metodo para procesaro los datos de las mascotas
-     */
     private void procesarRegistroMascota() {
         try {
             var prop = negocio.buscarPropietarioPorTelefono(txtMascPropTel.getText().strip());
@@ -403,17 +351,18 @@ public class VentanaPrincipal extends JFrame {
                 double peso = Double.parseDouble(txtMascPeso.getText().strip());
             var especie = (String) cmbMascEspecie.getSelectedItem();
             var raza = txtMascRaza.getText();
-            var nombre = txtMascNombre.getText();
+            var nombres = txtMascNombre.getText();
 
+            assert especie != null;
             Mascota m = switch (especie) {
                 case "Perro" ->
-                    new Perro(nombre, edad, peso, raza, prop, "Alto");
+                    new Perro(nombres, edad, peso, raza, prop, "Alto");
                 case "Gato" ->
-                    new Gato(nombre, edad, peso, raza, prop, true);
+                    new Gato(nombres, edad, peso, raza, prop, true);
                 case "Ave" ->
-                    new Ave(nombre, edad, peso, raza, prop, true);
+                    new Ave(nombres, edad, peso, raza, prop, true);
                 default ->
-                    new Mascota(nombre, edad, peso, especie, raza, prop);
+                    new Mascota(nombres, edad, peso, especie, raza, prop);
             };
 
             negocio.agregarMascota(m);
@@ -422,16 +371,13 @@ public class VentanaPrincipal extends JFrame {
             JOptionPane.showMessageDialog(this, "Mascota asociada al cliente de forma exitosa.");
         } catch (PropietarioNoEncontradoException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Propietario Ausente", JOptionPane.ERROR_MESSAGE);
-        } catch (NumberFormatException ex) {
+        } catch (NumberFormatException _) {
             JOptionPane.showMessageDialog(this, "La edad y el peso deben traducirse a valores numéricos válidos.", "NumberFormatException", JOptionPane.ERROR_MESSAGE);
         } catch (MascotaDuplicadaException | IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Error en Datos", JOptionPane.WARNING_MESSAGE);
         }
     }
 
-    /**
-     * Metodo para registrar la consulta
-     */
     private void procesarRegistroConsulta() {
         try {
             var tknMascota = txtConsMascNombre.getText().strip();
@@ -442,7 +388,7 @@ public class VentanaPrincipal extends JFrame {
             }
 
             var mascotaOpt = negocio.getListaMascotas().stream()
-                    .filter(m -> m.getNombre().equalsIgnoreCase(tknMascota) && m.getPropietario().getTelefono().equals(tknTel))
+                    .filter(m -> m.getNombre().equalsIgnoreCase(tknMascota) && m.getPropietario().telefono().equals(tknTel))
                     .findFirst();
 
             if (mascotaOpt.isEmpty()) {
@@ -451,63 +397,49 @@ public class VentanaPrincipal extends JFrame {
 
             var vetNombre = txtConsVetNombre.getText().strip();
             var vet = negocio.getListaVeterinarios().stream()
-                    .filter(v -> v.getNombre().equalsIgnoreCase(vetNombre))
+                    .filter(v -> v.nombre().equalsIgnoreCase(vetNombre))
                     .findFirst()
                     .orElseGet(() -> new Veterinario(vetNombre, "General", "CED-GENERIC", "0000"));
 
             double costo = Double.parseDouble(txtConsCosto.getText().strip());
 
             var tratamiento = new Tratamiento(txtConsMed.getText(), txtConsDosis.getText(), txtConsDuracion.getText(), txtConsObs.getText());
-            var consulta = new Consulta(mascotaOpt.get(), vet, txtConsFecha.getText(), txtConsDiag.getText(), tratamiento, costo);
+            var consulta = new Consulta(mascotaOpt.get(), vet, txtConsFecha.getText(), txtConsDialogo.getText(), tratamiento, costo);
 
             negocio.registrarConsulta(consulta);
             actualizarTablaConsultas();
-            limpiarCampos(txtConsMascNombre, txtConsMascTel, txtConsVetNombre, txtConsFecha, txtConsCosto, txtConsDiag, txtConsMed, txtConsDosis, txtConsDuracion, txtConsObs);
+            limpiarCampos(txtConsMascNombre, txtConsMascTel, txtConsVetNombre, txtConsFecha, txtConsCosto, txtConsDialogo, txtConsMed, txtConsDosis, txtConsDuracion, txtConsObs);
             JOptionPane.showMessageDialog(this, "Consulta grabada correctamente.");
         } catch (NullPointerException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "NullPointerException", JOptionPane.ERROR_MESSAGE);
-        } catch (NumberFormatException ex) {
+        } catch (NumberFormatException _) {
             JOptionPane.showMessageDialog(this, "El costo monetario de la consulta debe ser numérico.", "NumberFormatException", JOptionPane.ERROR_MESSAGE);
         } catch (IllegalArgumentException ex) {
             JOptionPane.showMessageDialog(this, ex.getMessage(), "Campos incorrectos", JOptionPane.WARNING_MESSAGE);
         }
     }
 
-    /**
-     * Metodo para actualizar la tabla de propietarios
-     */
     private void actualizarTablaPropietarios() {
         modeloPropietarios.setRowCount(0);
         for (var p : negocio.getListaPropietarios()) {
-            modeloPropietarios.addRow(new Object[]{p.getNombre(), p.getTelefono(), p.getDireccion(), p.getCorreoElectronico()});
+            modeloPropietarios.addRow(new Object[]{p.nombre(), p.telefono(), p.direccion(), p.correoElectronico()});
         }
     }
 
-    /**
-     * Metodo para actualizar la tabla de mascotas
-     */
     private void actualizarTablaMascotas() {
         modeloMascotas.setRowCount(0);
         for (var m : negocio.getListaMascotas()) {
-            modeloMascotas.addRow(new Object[]{m.getNombre(), m.getEspecie(), m.getRaza(), m.getEdad(), m.getPeso(), m.getPropietario().getNombre()});
+            modeloMascotas.addRow(new Object[]{m.getNombre(), m.getEspecie(), m.getRaza(), m.getEdad(), m.getPeso(), m.getPropietario().nombre()});
         }
     }
 
-    /**
-     * Metodo para actualizar la tabla de consultas
-     */
     private void actualizarTablaConsultas() {
         modeloConsultas.setRowCount(0);
         for (var c : negocio.getListaConsultas()) {
-            modeloConsultas.addRow(new Object[]{c.getFecha(), c.getMascota().getNombre(), c.getVeterinario().getNombre(), c.getDiagnostico(), c.getCosto()});
+            modeloConsultas.addRow(new Object[]{c.fecha(), c.mascota().getNombre(), c.getVeterinario().nombre(), c.diagnostico(), c.costo()});
         }
     }
 
-    /**
-     * Funcion para limpiar los componentes de la tabla
-     *
-     * @param componentes Recibe los componentes a actualizar
-     */
     private void limpiarCampos(Component... componentes) {
         for (var c : componentes) {
             if (c instanceof JTextField tf) {
@@ -519,9 +451,6 @@ public class VentanaPrincipal extends JFrame {
         }
     }
 
-    /**
-     * Metodo para porcesar los registros
-     */
     private void procesarRegistroVeterinario() {
         try {
             var v = new Veterinario(
@@ -539,14 +468,11 @@ public class VentanaPrincipal extends JFrame {
         }
     }
 
-    /**
-     * Metodo para poder actualizar los datos del veterinario
-     */
     private void actualizarTablaVeterinarios() {
         if (modeloVeterinarios != null) {
             modeloVeterinarios.setRowCount(0);
             for (var v : negocio.getListaVeterinarios()) {
-                modeloVeterinarios.addRow(new Object[]{v.getNombre(), v.getEspecialidad(), v.getCedulaProfesional(), v.getTelefono()});
+                modeloVeterinarios.addRow(new Object[]{v.nombre(), v.especialidad(), v.cedulaProfesional(), v.telefono()});
             }
         }
     }

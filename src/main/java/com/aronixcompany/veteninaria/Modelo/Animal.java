@@ -1,35 +1,7 @@
-/*
- *  __      __  _______ 
- *  \ \    / / |  ___  |
- *   \ \  / /  | |___| |
- *    \ \/ /   |  ___  |   VORTEX
- *     \__/    |_|   |_|   ARONIX
- * ----------------------------------------------------------------------------
- *  @Copyright: (c) 2026 Vortex Aronix.
- *  @License  : Open Source (Licencia Permisiva / Código Abierto)
- *  @Terms    : Se permite el uso, modificación y distribución de este código.
- *              Debe incluirse este aviso de derechos de autor original y 
- *              acreditar a Vortex Aronix como desarrollador original.
- *              EL SOFTWARE SE PROPORCIONA "TAL CUAL", SIN GARANTÍAS DE NINGÚN 
- *              TIPO. La compañía no se hace responsable de daños, fallos o 
- *              reclamaciones derivadas de su uso.
- *              Para mas informacion en https://vortexaronix.com/FAQs/App/Escritorio/Modificaciones.
- * ----------------------------------------------------------------------------
- */
 package com.aronixcompany.veteninaria.Modelo;
 
 /**
- * ----------------------------------------------------------------------------
- * [ DESCRIPCIÓN TÉCNICA ]
- * ----------------------------------------------------------------------------
- * Descripción : Clase de plantilla para guardar datos del animal
- * Módulos : Ninguno
- * Dependencias: Ninguno
- *
- * @author Aaron Cisneros (VA Developer)
- * @version 1.0
- * @since 9 jul 2026
- * ----------------------------------------------------------------------------
+ * Clase base donde funciona como plantilla de las mascotas
  */
 public class Animal {
     
@@ -69,27 +41,11 @@ public class Animal {
     }
 
     /**
-     * Metodo para asignar nuevo nombre
-     * @param nombre recibe su nuevo nombre nuevo para asignar
-     */
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-
-    /**
      * Funcion para obtener su edad
      * @return devuelde la edad de la mascota
      */
     public int getEdad() {
         return edad;
-    }
-
-    /**
-     * Metodo para cambiar la edad del animal
-     * @param edad recibe como paramerto la edad nueva asignada
-     */
-    public void setEdad(int edad) {
-        this.edad = edad;
     }
 
     /**
@@ -101,16 +57,8 @@ public class Animal {
     }
 
     /**
-     * Metodo para asignar nuevo peso
-     * @param peso recibe el peso para asignar a la mascota
-     */
-    public void setPeso(double peso) {
-        this.peso = peso;
-    }
-
-    /**
-     * Funcion para obtener su informacion
-     * @return devuelve la informacion del animal
+     * Funcion para obtener su información
+     * @return devuelve la información del animal formato: Nombre, Edad, Peso Kg
      */
     public String mostrarInformacion() {
         return "Nombre: " + nombre + ", Edad: " + edad + " años, Peso: " + peso + " kg";
